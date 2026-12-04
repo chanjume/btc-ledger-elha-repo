@@ -146,10 +146,12 @@ function decide(line: string): string {
     const trailHit = k * 100n < s.peak * 94n;
     const trendBroken = k * 100n < c4 * 98n && !aboveSma;
     if (trailHit || trendBroken) {
-      const e = totalHoldings();
-      const qty = ((e * 100n) / 100n) * SCALE / k;
-      const sellQty = qty >= s.pos ? s.pos : qty;
-      if (sellQty <= 0n || s.pos <= 0n) return HOLD;
+      // pct:100 sells this asset's whole position. (An earlier form
+      // converted total holdings E into units of this asset, but E always
+      // includes this position's own value, so that quantity could never
+      // fall below s.pos and always reduced to it — spelled out directly.)
+      const sellQty = s.pos;
+      if (sellQty <= 0n) return HOLD;
       s.pending = { side: 'sell', spend: 0n, qty: sellQty, t: tt };
       s.held = false;
       return '{"action":"sell","pct":100}';
